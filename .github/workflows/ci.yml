@@ -39,4 +39,5 @@ jobs:
           node tests/engine.test.js
           node tests/rules.test.js
           node tests/coop.test.js
+          node tests/combos.test.js
           node tests/hint.test.js

@@ -4,7 +4,7 @@
 
 - 大小：282 KB
 - SHA-256：`256f3b516acef3aa88a7f5c885e57e4cc034596ee0f014eda1fec8ca637bbe15`
-- 对应源码：本仓库 `main` 分支的 `index.html`、`app.css`、`app.js`、`game/`、`voice/`（与 APK 内 `assets/` 逐字一致）
+- 对应源码：本仓库 v1.0 发布时的 `index.html`、`app.css`、`app.js`、`game/`、`voice/`（与 APK 内 `assets/` 逐字一致）。之后对 `game/` 的修复尚未打进这个文件，重新运行 `android/build_apk.sh` 即可带上
 - 权限：仅 `android.permission.VIBRATE`，**没有网络权限**
 - 签名：打包脚本 `android/build_apk.sh` 生成的调试证书，仅用于个人安装与学习
 

@@ -320,8 +320,11 @@
     // 6 张: 三连对 / 钢板（王不可参与）
     if (n === 6) {
       if (hasJoker) return null;
-      // 逢人配可能同时凑成两种牌型，按需要压制的牌型优先
-      var tryOrder = (prefer === 'plate') ? [3, 2] : [2, 3];
+      // 逢人配可能同时凑成两种牌型，按需要压制的牌型优先。
+      // mode 2 -> tryMultiSeq(...,2,3) = 钢板；mode 3 -> tryMultiSeq(...,3,2) = 三连对。
+      // 这里的映射以前写反了：prefer='tube' 时先试钢板，于是跟三连对时
+      // 10,10,J,J,万能,万能 被判成钢板，合法牌直接不能出。
+      var tryOrder = (prefer === 'tube') ? [3, 2] : [2, 3];
       for (var oi = 0; oi < 2; oi++) {
         var mode = tryOrder[oi];
         var r6 = (mode === 3) ? tryMultiSeq(cards, level, 3, 2) : tryMultiSeq(cards, level, 2, 3);
@@ -343,10 +346,14 @@
     var a = ranks[0], b = ranks[1];
     var ca = byRank[a].length, cb = byRank[b].length;
     if (ca + cb + W !== 5) return null;
-    // a 作三张
-    if (ca <= 3 && cb <= 2 && (3 - ca) + (2 - cb) === W) return combo('fullhouse', cards, powerOfRank(a, level));
-    if (cb <= 3 && ca <= 2 && (3 - cb) + (2 - ca) === W) return combo('fullhouse', cards, powerOfRank(b, level));
-    return null;
+    /* 2+2+1 时两张都能配成三张，两种读法都合法。以前直接返回"a 作三张"，
+       也就是永远按小的那组算，于是 9,9,K,K,万能 被当成 999+KK（打不过 QQQ+JJ），
+       而提示（genAll）同一手牌按 KKK+99 算——提示说能管，真打出去却输。
+       取两种读法里更强的一种，和 genAll 保持一致。 */
+    var key = -1;
+    if (ca <= 3 && cb <= 2 && (3 - ca) + (2 - cb) === W) key = powerOfRank(a, level);
+    if (cb <= 3 && ca <= 2 && (3 - cb) + (2 - ca) === W) key = Math.max(key, powerOfRank(b, level));
+    return key < 0 ? null : combo('fullhouse', cards, key);
   }
 
   function trySequence(cards, level, len, sameSuit, suit) {
@@ -364,6 +371,10 @@
       }
     }
     // 尝试把 A 当 1 或 14
+    /* 带万能牌时同一手牌可能同时满足多个窗口（如 2,3,4,5,万能 既是 A2345 又是
+       23456）。以前返回第一个窗口，也就是最弱的那种读法；取最大的窗口，
+       与 genAll 的读法一致。 */
+    var best = -1;
     for (var s = 1; s <= 14 - len + 1; s++) {
       var need = [], ok = true;
       for (var k = 0; k < len; k++) {
@@ -387,10 +398,9 @@
         if (byRank[r2].length !== 1) { good = false; break; }
       }
       if (!good) continue;
-      var top = s + len - 1;
-      return combo(sameSuit ? 'flush' : 'straight', cards, top, sameSuit ? { suit: suit } : null);
+      best = Math.max(best, s + len - 1);
     }
-    return null;
+    return best < 0 ? null : combo(sameSuit ? 'flush' : 'straight', cards, best, sameSuit ? { suit: suit } : null);
   }
 
   function tryMultiSeq(cards, level, pairCount, perRank) {
@@ -400,6 +410,7 @@
       else (byRank[cards[i].r] = byRank[cards[i].r] || []).push(cards[i]);
     }
     var ranks = Object.keys(byRank).map(Number);
+    var best = -1;
     for (var s = 1; s + pairCount - 1 <= 14; s++) {
       var win = [], miss = 0, ok = true, used = 0;
       for (var k = 0; k < pairCount; k++) {
@@ -415,9 +426,10 @@
       if (used + W !== cards.length) continue;
       var allIn = ranks.every(function (r) { return win.indexOf(r) >= 0; });
       if (!allIn) continue;
-      return combo(perRank === 2 ? 'tube' : 'plate', cards, s + pairCount - 1);
+      /* 同 trySequence：万能牌可能让多个连续窗口同时成立，取最大的那个。 */
+      best = Math.max(best, s + pairCount - 1);
     }
-    return null;
+    return best < 0 ? null : combo(perRank === 2 ? 'tube' : 'plate', cards, best);
   }
 
   /* ---------- 牌堆 ---------- */

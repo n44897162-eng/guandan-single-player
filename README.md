@@ -20,9 +20,13 @@
 
 下载 APK → 在系统提示里允许「安装未知来源应用」→ 安装完成后打开即可。不用联网、不用登录、不用授权（APK 只申请震动权限）。
 
-安装包与仓库内 `index.html / app.css / app.js / game/ / voice/` 是同一份代码，SHA-256：
+安装包由仓库内 `index.html / app.css / app.js / game/ / voice/` 打包而成（`android/build_apk.sh`），SHA-256：
 
 `256f3b516acef3aa88a7f5c885e57e4cc034596ee0f014eda1fec8ca637bbe15`
+
+> `dist/` 里的这个 APK 是 v1.0 发布时构建的。之后源码里的牌型判定修复（见 `CHANGELOG`
+> 或 PR）尚未打进这个安装包，需要重新运行 `android/build_apk.sh` 才会带上；哈希指的还是
+> 当前这个文件。
 
 > 签名用的是打包脚本生成的调试证书，仅用于个人安装与学习；正式分发请自行生成 keystore。
 
