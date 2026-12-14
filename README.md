@@ -109,6 +109,7 @@ tests/                          规则 / 引擎 / AI 配合 测试
 tests/ui/                       浏览器端界面回归与尺寸审计（puppeteer）
 docs/feature-map.md             功能与界面逐条对照
 ci/build-apk.yml                GitHub Actions 模板（按需复制到 .github/workflows/）
+.github/workflows/ci.yml        单元测试（引擎 / 规则 / 配合 / 提示），push 与 PR 自动运行
 ```
 
 ## 测试
