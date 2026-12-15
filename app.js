@@ -8,6 +8,8 @@
   var GD = window.GD;
   var LG = window.GDLogic;
   var $ = function (id) { return document.getElementById(id); };
+  /* 级牌显示名与对局日志共用一份实现，避免两处改名后界面/日志不一致 */
+  var rankName = LG.rankName;
 
   var KEY = 'gd_single_save_v2';
   var TURN_SEC = 20;          // 我方出牌倒计时
@@ -181,9 +183,6 @@
   }
 
   /* ================= 工具 ================= */
-  function rankName(r) {
-    return r === 14 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r);
-  }
   function seatLabel(seat) { return ['我', '下家', '对家', '上家'][seat]; }
   function toast(msg, ms) {
     var t = $('toast'); t.textContent = msg; t.classList.add('on');
