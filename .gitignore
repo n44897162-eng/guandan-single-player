@@ -10,8 +10,9 @@ android/build/
 !dist/*.apk
 
 # 依赖与临时文件
+# package-lock.json 必须入库：tests/ui 依赖 puppeteer-core（devDependency），
+# 不锁定版本会让不同机器的 node_modules 漂移
 node_modules/
-package-lock.json
 tests/ui/shots/
 *.log
 .DS_Store

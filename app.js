@@ -8,6 +8,8 @@
   var GD = window.GD;
   var LG = window.GDLogic;
   var $ = function (id) { return document.getElementById(id); };
+  /* 级牌显示名与对局日志共用一份实现，避免两处改名后界面/日志不一致 */
+  var rankName = LG.rankName;
 
   var KEY = 'gd_single_save_v2';
   var TURN_SEC = 20;          // 我方出牌倒计时
@@ -181,9 +183,6 @@
   }
 
   /* ================= 工具 ================= */
-  function rankName(r) {
-    return r === 14 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r);
-  }
   function seatLabel(seat) { return ['我', '下家', '对家', '上家'][seat]; }
   function toast(msg, ms) {
     var t = $('toast'); t.textContent = msg; t.classList.add('on');
@@ -1083,7 +1082,11 @@
     cb.cards.forEach(function (c) { used[c.r] = (used[c.r] || 0) + 1; });
     for (var r in used) {
       var have = cnt[r] || 0, u = used[r];
-      if (have >= 4 && u < 4) s -= 90;        // 拆炸弹
+      /* 拆炸弹的惩罚必须压过"多出几张"的收益：一手 4~10 张同点的牌拆成
+         单/对/三，尺寸分最多 +30，若只扣 90，两组炸弹的手牌会推出"先出拆开的
+         三张"，把炸弹白白打散。按拆掉的张数加重，且出真炸弹时不再算拆。
+         另外，拆开后"先出小的"也是错的（小的留着更没用），所以还要扣 key。 */
+      if (have >= 4 && u < 4) s -= 260 + (4 - u) * 40 + cb.key * 2;
       else if (have >= 3 && u < 3) s -= 22;
       else if (have >= 2 && u < 2) s -= 9;
     }

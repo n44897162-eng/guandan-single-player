@@ -1,0 +1,43 @@
+# Runs the dependency-free unit suites on every push and pull request.
+#
+# These cover the card engine, the rules (tribute, jiefeng, scoring), the
+# teammate AI and the hint ranking. They need nothing but Node: no npm install,
+# no Android SDK, so they finish in well under a minute.
+#
+# The APK packaging job intentionally stays manual: ci/build-apk.yml is a
+# template you copy into .github/workflows/ when you want signed artifacts.
+name: tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit suites
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax check
+        run: |
+          for f in app.js game/*.js tests/*.js; do
+            node --check "$f"
+          done
+
+      - name: Engine / rules / coop / hint
+        run: |
+          node tests/engine.test.js
+          node tests/rules.test.js
+          node tests/coop.test.js
+          node tests/combos.test.js
+          node tests/hint.test.js
